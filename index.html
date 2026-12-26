@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>업무 노트</title>
+<!-- 홈 화면 아이콘: 사파리 「홈 화면에 추가」가 이 그림을 써요 -->
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="업무 노트">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f1edfb">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f1edfb,#1b1826);--paper:light-dark(#fff,#262236);--ink:light-dark(#2e2645,#ece8f7);--soft:light-dark(#8c84a6,#a49cbd);--acc:light-dark(#8a78dc,#b8abf3);--red:light-dark(#d6336c,#ff86ad)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,sans-serif;display:grid;place-items:center;padding:24px}
+.card{width:min(420px,100%);background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:22px;text-align:center}
+img.cat{width:110px;height:110px;border-radius:24px}
+h1{font-size:22px;margin:10px 0 6px}
+p{margin:8px 0}.soft{color:var(--soft);font-size:15px}
+ol{text-align:left;padding-left:22px;margin:10px 0}
+input{width:100%;font:inherit;font-size:15px;padding:10px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);color:var(--ink);margin-top:8px}
+button{font:inherit;font-weight:700;margin-top:12px;padding:10px 20px;border-radius:99px;border:2px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+button.ghost{background:none;color:var(--soft);border-color:var(--soft);font-weight:400;font-size:14px;padding:6px 14px}
+.err{color:var(--red);font-size:15px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="card">
+ <img class="cat" src="icon-180.png" alt="">
+ <h1>업무 노트</h1>
+
+ <!-- 사파리로 열었을 때: 홈 화면에 추가하는 방법 -->
+ <section id="inSafari" hidden>
+  <p>이 페이지를 홈 화면에 추가하면 고양이 아이콘이 생겨요.</p>
+  <ol>
+   <li>아래쪽 <b>공유 버튼(□↑)</b>을 눌러요</li>
+   <li><b>「홈 화면에 추가」</b>를 눌러요<br><span class="soft">안 보이면 목록을 아래로 내려 보세요</span></li>
+   <li>오른쪽 위 <b>「추가」</b></li>
+   <li>홈 화면의 고양이 아이콘으로 열어요</li>
+  </ol>
+  <p class="soft">처음 열 때 노트 주소를 한 번 물어봐요.</p>
+ </section>
+
+ <!-- 홈 화면 앱으로 처음 열었을 때: 노트 주소 한 번 넣기 -->
+ <form id="setup" hidden>
+  <p>아이폰용 노트 주소를 붙여넣어 주세요.<br><span class="soft">Apps Script 「나만」 배포의 웹 앱 주소예요. 한 번만 넣으면 기억해요.</span></p>
+  <input id="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
+  <p class="err" id="err" hidden>주소는 https://script.google.com/…/exec 모양이어야 해요.</p>
+  <button type="submit">저장하고 열기</button>
+ </form>
+
+ <!-- 넘어가는 중 -->
+ <section id="going" hidden>
+  <p>노트를 여는 중이에요…</p>
+  <button type="button" class="ghost" id="reset">주소 다시 넣기</button>
+ </section>
+</main>
+<script>
+/* 이 페이지에는 노트 주소를 적어 두지 않아요. 주소는 이 아이폰(홈 화면 앱) 안에만 기억해요. */
+var KEY='note-launch-url';
+var RE=/^https:\/\/script\.google\.com\/(a\/macros\/[A-Za-z0-9.\-]+|macros)\/s\/[A-Za-z0-9_\-]+\/(exec|dev)(\?.*)?$/;
+var standalone=window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+var q=location.search;
+function get(){try{return localStorage.getItem(KEY)||''}catch(e){return ''}}
+function set(v){try{localStorage.setItem(KEY,v)}catch(e){}}
+function show(id){['inSafari','setup','going'].forEach(function(x){document.getElementById(x).hidden=x!==id})}
+function go(u){show('going');setTimeout(function(){location.replace(u)},300)}
+if(!standalone&&!/[?&]app\b/.test(q)){show('inSafari')}
+else{var u=get();if(u&&!/[?&]reset\b/.test(q))go(u);else show('setup')}
+document.getElementById('setup').onsubmit=function(e){
+ e.preventDefault();var v=document.getElementById('url').value.trim();
+ if(!RE.test(v)){document.getElementById('err').hidden=false;return}
+ set(v);go(v);
+};
+document.getElementById('reset').onclick=function(){set('');show('setup')};
+</script>
+</body>
+</html>
